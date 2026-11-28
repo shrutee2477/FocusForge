@@ -1,0 +1,784 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FocusForge — A modern student productivity dashboard to manage assignments, deadlines, coding habits, and study sessions.">
+  <title>FocusForge — Student Productivity Dashboard</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- APPLICATION SHELL -->
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-brand">
+        <div class="brand-crest">FF</div>
+        <div class="brand-text">
+          <span class="brand-name">FocusForge</span>
+          <span class="brand-badge">STUDENT OS</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-section-title">MENU</p>
+
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="#dashboard" class="nav-link active">
+              <span class="nav-icon">📊</span>
+              <span class="nav-label">Dashboard</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="#tasks" class="nav-link">
+              <span class="nav-icon">📝</span>
+              <span class="nav-label">Tasks & Coursework</span>
+              <span class="nav-count" id="sidebarTaskCount">0</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="#recommender" class="nav-link">
+              <span class="nav-icon">⚡</span>
+              <span class="nav-label">What Next?</span>
+              <span class="nav-badge-pill">Smart</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="#deadlines" class="nav-link">
+              <span class="nav-icon">🎯</span>
+              <span class="nav-label">Exam Radar</span>
+              <span class="nav-badge-alert" id="sidebarDeadlineAlert">0</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="#timer" class="nav-link">
+              <span class="nav-icon">⏱️</span>
+              <span class="nav-label">Study Sessions</span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="nav-section-title">ACTIVE COURSES</p>
+
+        <ul class="nav-list" id="sidebarCoursesList">
+          <li class="nav-item">
+            <a href="#tasks" class="nav-link">
+              <span class="nav-dot dot-violet"></span>
+              <span class="nav-label" id="courseLabel1">CS101: Data Structures</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="#tasks" class="nav-link">
+              <span class="nav-dot dot-blue"></span>
+              <span class="nav-label" id="courseLabel2">MATH204: Linear Algebra</span>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="#tasks" class="nav-link">
+              <span class="nav-dot dot-emerald"></span>
+              <span class="nav-label" id="courseLabel3">PHYS102: Mechanics</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- PROFILE -->
+      <div
+        class="sidebar-user"
+        id="profileCardBtn"
+        role="button"
+        tabindex="0"
+        title="Click to switch student profile"
+        aria-label="Current Profile: Alex Morgan. Click to switch profile."
+      >
+        <div class="user-avatar" id="sidebarUserAvatar">AM</div>
+
+        <div class="user-info">
+          <p class="user-name" id="sidebarUserName">Alex Morgan</p>
+          <p class="user-role" id="sidebarUserRole">Computer Science • Year 2</p>
+        </div>
+
+        <span class="profile-switch-pill" title="Switch profile">⇄ Switch</span>
+      </div>
+    </aside>
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="app-main" id="dashboard">
+
+      <!-- TOP BAR -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobileMenuBtn"
+            aria-label="Toggle navigation menu"
+          >
+            ☰
+          </button>
+
+          <div class="greeting-container">
+            <h1 class="dashboard-greeting" id="dashboardGreeting">
+              Welcome back, Alex 👋
+            </h1>
+            <p class="dashboard-date" id="currentDateDisplay">
+              Loading date...
+            </p>
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <button
+            type="button"
+            class="btn btn-switch-profile-top"
+            id="topSwitchProfileBtn"
+            title="Switch active student profile"
+          >
+            <span class="btn-icon">👤</span>
+            <span id="topProfileShortName">Alex M.</span>
+            <span class="switch-arrow">▼</span>
+          </button>
+
+          <button type="button" class="btn btn-add-task" id="openTaskModalBtn">
+            <span class="btn-icon">+</span>
+            <span>Add Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD CONTENT -->
+      <div class="dashboard-body">
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+          <!-- TASKS -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Tasks Due Today</span>
+              <span class="stat-icon-wrapper icon-violet">📋</span>
+            </div>
+
+            <div class="stat-number" id="statTasksDueToday">0</div>
+
+            <div class="stat-footer">
+              <span class="badge-subtle positive" id="statTasksCompleted">
+                0 completed
+              </span>
+
+              <span class="stat-caption" id="statTasksTotal">
+                out of 0 total
+              </span>
+            </div>
+          </div>
+
+          <!-- STUDY HOURS -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Hours Studied Today</span>
+              <span class="stat-icon-wrapper icon-blue">⏱️</span>
+            </div>
+
+            <div class="stat-number" id="statHoursStudied">
+              0.0 <span class="stat-unit">hrs</span>
+            </div>
+
+            <div class="stat-footer">
+              <span
+                class="badge-subtle"
+                id="statStudyGoal"
+                style="cursor: pointer;"
+                title="Click to adjust daily study goal"
+              >
+                Goal: 4.0 hrs ✎
+              </span>
+
+              <span class="stat-caption" id="statStudyPercent">
+                0% reached
+              </span>
+            </div>
+          </div>
+
+          <!-- DEADLINE -->
+          <div class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Next Major Deadline</span>
+              <span class="stat-icon-wrapper icon-amber">🎯</span>
+            </div>
+
+            <div class="stat-number highlight-warning" id="statNextDeadlineDays">
+              -
+            </div>
+
+            <div class="stat-footer">
+              <span class="stat-caption" id="statNextDeadlineTitle">
+                No deadlines added
+              </span>
+            </div>
+          </div>
+
+          <!-- CODING STREAK -->
+          <div class="stat-card streak-card" id="streakCard"
+            title="Click to record coding activity for today!">
+
+            <div class="stat-header">
+              <span class="stat-label">Coding Daily Streak</span>
+              <span class="stat-icon-wrapper icon-emerald">🔥</span>
+            </div>
+
+            <div class="stat-number" id="statCodingStreak">
+              5 <span class="stat-unit">days</span>
+            </div>
+
+            <div class="stat-footer">
+              <span class="badge-subtle positive" id="streakStatusBadge">
+                Active Today ✓
+              </span>
+
+              <span class="stat-caption">Click to log today</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- WORKSPACE -->
+        <div class="workspace-grid">
+
+          <!-- TASK HUB -->
+          <section class="content-card task-hub" id="tasks">
+
+            <div class="card-title-row">
+              <div>
+                <h2 class="card-heading">Tasks & Assignments</h2>
+                <p class="card-subheading">
+                  Track coursework, coding practice, and deadlines
+                </p>
+              </div>
+
+              <div class="task-actions-toolbar">
+                <select class="form-select sort-select" id="taskSortSelect" aria-label="Sort tasks">
+                  <option value="default">Sort: Default (Newest)</option>
+                  <option value="deadline">Sort: Deadline (Earliest)</option>
+                  <option value="priority">Sort: Priority (High → Low)</option>
+                  <option value="duration">Sort: Duration (Shortest)</option>
+                </select>
+
+                <button type="button" class="btn btn-secondary-compact" id="openTaskModalSecondaryBtn">
+                  + New Task
+                </button>
+              </div>
+            </div>
+
+            <!-- TASK FILTERS -->
+            <div class="task-filters-bar">
+              <div class="filter-pills" id="taskFilters">
+
+                <button type="button" class="pill-btn active" data-filter="all">
+                  All (<span id="countAll">0</span>)
+                </button>
+
+                <button type="button" class="pill-btn" data-filter="pending">
+                  Pending (<span id="countPending">0</span>)
+                </button>
+
+                <button type="button" class="pill-btn" data-filter="completed">
+                  Completed (<span id="countCompleted">0</span>)
+                </button>
+
+                <button type="button" class="pill-btn" data-filter="high">
+                  High Priority (<span id="countHigh">0</span>)
+                </button>
+              </div>
+            </div>
+
+            <!-- TASK LIST -->
+            <ul class="task-items-list" id="taskItemsList">
+            </ul>
+          </section>
+
+          <!-- SIDE COLUMN -->
+          <div class="side-column">
+
+            <!-- RECOMMENDATION ENGINE -->
+            <section class="content-card recommender-card" id="recommender">
+
+              <div class="card-title-row">
+                <div>
+                  <div class="badge-recommender-header">
+                    <span class="recommender-sparkle">⚡</span>
+                    <h2 class="card-heading">What should I do next?</h2>
+                  </div>
+
+                  <p class="card-subheading">
+                    Rule-based smart recommendation engine
+                  </p>
+                </div>
+
+                <span class="badge-subtle badge-recommender-tag">
+                  Smart Priority
+                </span>
+              </div>
+
+              <!-- AVAILABLE TIME -->
+              <div class="recommender-controls">
+                <label for="availableMinutesInput" class="recommender-label">
+                  How many minutes do you have right now?
+                </label>
+
+                <div class="time-chips-row" id="timeChipsContainer">
+                  <button type="button" class="time-chip" data-time="15">15 min</button>
+                  <button type="button" class="time-chip" data-time="30">30 min</button>
+                  <button type="button" class="time-chip active" data-time="45">45 min</button>
+                  <button type="button" class="time-chip" data-time="60">60 min</button>
+                  <button type="button" class="time-chip" data-time="90">90 min</button>
+                </div>
+
+                <div class="custom-time-input-row">
+                  <div class="time-input-wrapper">
+                    <input
+                      type="number"
+                      id="availableMinutesInput"
+                      class="input-field available-time-field"
+                      value="45"
+                      min="5"
+                      max="600"
+                      step="5"
+                      aria-label="Available minutes"
+                    >
+
+                    <span class="time-unit-label">mins</span>
+                  </div>
+
+                  <button type="button" class="btn btn-recommend" id="btnGetRecommendation">
+                    Find Best Task ✨
+                  </button>
+                </div>
+              </div>
+
+              <!-- RECOMMENDATION RESULT -->
+              <div class="recommendation-result-box" id="recommendationResultBox">
+              </div>
+            </section>
+
+            <!-- DEADLINES -->
+            <section class="content-card deadline-card" id="deadlines">
+
+              <div class="card-title-row">
+                <div>
+                  <h2 class="card-heading">Deadline Radar</h2>
+                  <p class="card-subheading">
+                    Live exam and project countdowns
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-small-ghost"
+                  id="btnAddDeadlinePrompt"
+                  title="Add a new exam or deadline"
+                >
+                  + Add
+                </button>
+              </div>
+
+              <div class="deadline-items-list" id="deadlineItemsList">
+              </div>
+            </section>
+
+            <!-- STUDY PROGRESS -->
+            <section class="content-card progress-card">
+
+              <div class="card-title-row">
+                <div>
+                  <h2 class="card-heading">Daily Study Progress</h2>
+                  <p class="card-subheading" id="studyProgressSubheading">
+                    Target: 4.0 hours of deep work
+                  </p>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                  <button
+                    type="button"
+                    class="btn-small-ghost"
+                    id="btnLogStudyPrompt"
+                    title="Log offline study hours"
+                  >
+                    + Log
+                  </button>
+
+                  <span class="progress-percentage-text" id="progressPercentageText">
+                    0%
+                  </span>
+                </div>
+              </div>
+
+              <!-- PROGRESS BAR -->
+              <div class="custom-progress-track">
+                <div class="custom-progress-bar" id="customProgressBar" style="width: 0%;"></div>
+              </div>
+
+              <div class="progress-stats-breakdown">
+                <div class="progress-mini-stat">
+                  <span class="mini-stat-title">Logged</span>
+                  <span class="mini-stat-value" id="progressLoggedHours">0.0 hrs</span>
+                </div>
+
+                <div class="progress-mini-stat">
+                  <span class="mini-stat-title">Remaining</span>
+                  <span class="mini-stat-value" id="progressRemainingHours">4.0 hrs</span>
+                </div>
+
+                <div class="progress-mini-stat">
+                  <span class="mini-stat-title">Sessions</span>
+                  <span class="mini-stat-value" id="progressSessionsCount">0 Done</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- FOCUS TIMER -->
+            <section class="content-card timer-card" id="timer">
+
+              <div class="card-title-row">
+                <div>
+                  <h2 class="card-heading">Focus Timer</h2>
+                  <p class="card-subheading">Pomodoro Technique (25m / 5m)</p>
+                </div>
+
+                <span class="badge-subtle active-timer" id="timerStatusBadge">
+                  Ready
+                </span>
+              </div>
+
+              <!-- TIMER MODES -->
+              <div class="timer-mode-switcher">
+                <button type="button" class="timer-mode-btn active" id="modePomodoro">
+                  Pomodoro (25m)
+                </button>
+
+                <button type="button" class="timer-mode-btn" id="modeShortBreak">
+                  Short Break (5m)
+                </button>
+
+                <button type="button" class="timer-mode-btn" id="modeLongBreak">
+                  Long Break (15m)
+                </button>
+              </div>
+
+              <!-- CLOCK -->
+              <div class="timer-digital-display">
+                <span class="timer-digits" id="timerClock">25:00</span>
+                <span class="timer-sublabel" id="timerSublabel">Deep Work Session</span>
+              </div>
+
+              <!-- TIMER CONTROLS -->
+              <div class="timer-btn-row">
+                <button type="button" class="btn btn-timer-primary" id="startTimerBtn">
+                  Start Focus
+                </button>
+
+                <button type="button" class="btn btn-timer-secondary" id="pauseTimerBtn">
+                  Pause
+                </button>
+
+                <button type="button" class="btn btn-timer-ghost" id="resetTimerBtn">
+                  Reset
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- CODING GOALS -->
+        <section class="content-card coding-goals-section" id="codingGoalsSection">
+
+          <div class="card-title-row">
+            <div>
+              <h2 class="card-heading">Coding & Learning Goals</h2>
+              <p class="card-subheading">
+                Consistency over intensity. Track your progress every day.
+              </p>
+            </div>
+
+            <span class="badge-subtle positive" id="codingGoalWeekSummary">
+              0/7 days this week
+            </span>
+          </div>
+
+          <div class="coding-goals-layout">
+
+            <!-- WEEKLY ACTIVITY -->
+            <div class="coding-week-card">
+              <h3>This Week's Coding Activity</h3>
+              <div class="coding-week-grid" id="codingWeekGrid"></div>
+              <p class="coding-week-message" id="codingWeekMessage">
+                Your progress starts with one day.
+              </p>
+            </div>
+
+            <!-- GOAL CREATION -->
+            <div class="coding-goal-create">
+              <h3>Set a Learning Goal</h3>
+
+              <div class="coding-goal-form">
+                <input
+                  type="text"
+                  id="codingGoalTitle"
+                  class="input-field"
+                  placeholder="e.g. Solve 30 DSA questions"
+                  maxlength="80"
+                  aria-label="Goal title"
+                >
+
+                <input
+                  type="number"
+                  id="codingGoalTarget"
+                  class="input-field"
+                  placeholder="Target"
+                  min="1"
+                  step="1"
+                  aria-label="Goal target"
+                >
+
+                <button type="button" class="btn btn-primary" id="codingGoalAddBtn">
+                  + Add Goal
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="coding-goals-list" id="codingGoalsList"></div>
+
+          <p class="coding-goals-motivation" id="codingGoalsMotivation">
+            Set a target. Track it. Finish what you start.
+          </p>
+        </section>
+
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="dashboard-footer">
+        <p>FocusForge • Student Mission Control</p>
+
+        <div class="footer-links">
+          <button type="button" class="footer-link-btn" id="footerDemoBtn">
+            ⚡ Load Hackathon Demo Data
+          </button>
+
+          <span>•</span>
+
+          <button type="button" class="footer-link-btn danger-link" id="footerClearBtn">
+            Reset All Data
+          </button>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- TASK MODAL -->
+  <div class="modal-backdrop" id="taskModalBackdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalTitle">
+            Add New Assignment or Task
+          </h2>
+
+          <p class="modal-subtitle" id="modalSubtitle">
+            Enter details below to schedule your study task
+          </p>
+        </div>
+
+        <button type="button" class="modal-close-btn" id="closeTaskModalBtn" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <form id="taskModalForm" novalidate>
+
+        <div class="form-error-banner" id="formErrorBanner" style="display: none;">
+          Please fill in all required fields correctly.
+        </div>
+
+        <!-- TASK TITLE -->
+        <div class="form-group">
+          <label for="modalTaskTitle" class="form-label">
+            Task Title <span class="required-star">*</span>
+          </label>
+
+          <input
+            type="text"
+            id="modalTaskTitle"
+            class="input-field"
+            placeholder="e.g. Finish CS101 Graph Lab, Review Chemistry Ch. 3..."
+            required
+            autocomplete="off"
+          >
+
+          <span class="field-error" id="titleError"></span>
+        </div>
+
+        <!-- CATEGORY AND PRIORITY -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="modalTaskCategory" class="form-label">
+              Subject / Category <span class="required-star">*</span>
+            </label>
+
+            <select id="modalTaskCategory" class="select-field">
+              <option value="Coursework" selected>Coursework</option>
+              <option value="Coding">Coding</option>
+              <option value="Exam Prep">Exam Prep</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="modalTaskPriority" class="form-label">
+              Priority Level <span class="required-star">*</span>
+            </label>
+
+            <select id="modalTaskPriority" class="select-field">
+              <option value="High">High Priority</option>
+              <option value="Medium" selected>Medium Priority</option>
+              <option value="Low">Low Priority</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- DEADLINE AND ESTIMATED TIME -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="modalTaskDueDate" class="form-label">
+              Deadline Date <span class="required-star">*</span>
+            </label>
+
+            <input type="date" id="modalTaskDueDate" class="date-field" required>
+
+            <span class="field-error" id="dueDateError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="modalTaskTime" class="form-label">
+              Estimated Time (Minutes) <span class="required-star">*</span>
+            </label>
+
+            <input
+              type="number"
+              id="modalTaskTime"
+              class="input-field"
+              placeholder="e.g. 45"
+              min="5"
+              max="600"
+              step="5"
+              value="45"
+              required
+            >
+
+            <span class="field-error" id="timeError"></span>
+          </div>
+        </div>
+
+        <!-- MODAL ACTIONS -->
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelTaskModalBtn">
+            Cancel
+          </button>
+
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">
+            + Create Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal-backdrop" id="profileModalBackdrop" aria-hidden="true">
+    <div class="modal-card profile-modal-card" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="profileModalTitle">
+            Switch Student Profile
+          </h2>
+
+          <p class="modal-subtitle">
+            Switch active student context or create your own profile
+          </p>
+        </div>
+
+        <button type="button" class="modal-close-btn" id="closeProfileModalBtn" aria-label="Close modal">
+          ✕
+        </button>
+      </div>
+
+      <!-- PROFILE LIST -->
+      <div class="profiles-list" id="profilesList"></div>
+
+      <!-- CREATE PROFILE -->
+      <div class="profile-create-box">
+        <h3 class="profile-create-title">+ Add or Customize Profile</h3>
+
+        <p class="profile-create-sub">
+          Enter your own name and major to personalize FocusForge
+        </p>
+
+        <form id="createProfileForm" novalidate>
+          <div class="form-grid-2">
+
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <input
+                type="text"
+                id="newProfileName"
+                class="input-field"
+                placeholder="Your Full Name (e.g. Sarah Connor)"
+                maxlength="30"
+                required
+              >
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0.5rem;">
+              <input
+                type="text"
+                id="newProfileRole"
+                class="input-field"
+                placeholder="Major • Year (e.g. AI & Robotics • Year 1)"
+                maxlength="40"
+                required
+              >
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-secondary-compact" style="width: 100%; margin-top: 0.5rem;">
+            + Create & Switch to This Profile
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-notification" id="toastNotification" role="status" aria-live="polite">
+    Notification message
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script src="script.js"></script>
+</body>
+</html>
